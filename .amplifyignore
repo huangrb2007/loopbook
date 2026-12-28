@@ -1,0 +1,7 @@
+# Paths excluded from Amplify Gen 3 deploys (gitignore patterns).
+# Per the aws-amplify skill, deploy.exclude_files is not read; this file is.
+.amplify/
+.secrets/
+amplify.local.json
+docs/
+README.md

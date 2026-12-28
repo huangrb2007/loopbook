@@ -1,0 +1,5 @@
+# Amplify Gen 3 build output and local state — never commit.
+# amplify.jsonc itself IS committed: it holds the build settings.
+.amplify/
+.secrets/
+amplify.local.json

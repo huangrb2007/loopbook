@@ -1,0 +1,21 @@
+{
+  // Amplify Gen 3 app config, added 2026-12-27 following the AWS Amplify
+  // skill from the AWS Agent Toolkit (aws-amplify v3).
+  // LoopBook is a plain HTML/CSS/JS site with no package.json, so there is
+  // nothing to install or build: install/build are no-ops and the project
+  // root is published as-is (same files the manual zip deploy ships).
+  "name": "loopbook",
+  "deploy": {
+    "install": "true",
+    "build": "true",
+    "output_directory": "."
+  },
+  // Single-page app: deep links (e.g. /staff) serve index.html instead of
+  // a 404, while real files (app.js, styles.css) still win. Per the skill,
+  // use spa_fallback, never a "/*" rewrite.
+  "spa_fallback": "/index.html",
+  "env": {
+    "preview": {},
+    "production": {}
+  }
+}

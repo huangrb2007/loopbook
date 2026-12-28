@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoopBook — Monthly members, booked in one tap</title>
+<meta name="description" content="LoopBook helps local spas, salons and gyms run monthly memberships and time-slot bookings from one simple page — no more notebooks, no more forgotten expiries.">
+<meta name="theme-color" content="#0d9488">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='38' fill='none' stroke='%230d9488' stroke-width='14'/></svg>">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true"></span> LoopBook</div>
+  <nav class="tabs" role="tablist">
+    <button id="tab-customer" class="tab active" role="tab" aria-selected="true" aria-controls="view-customer">For members</button>
+    <button id="tab-staff" class="tab" role="tab" aria-selected="false" aria-controls="view-staff">Staff dashboard</button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <h1>Monthly members,<br>booked in one tap.</h1>
+    <p>Local spas, salons and gyms sell monthly passes — then track them in notebooks and chat threads. Members forget when they expire, quiet hours stay empty, peak hours overflow. <strong>LoopBook puts the pass, the expiry countdown and the booking calendar on one page.</strong></p>
+    <div class="hero-stats" id="hero-stats"></div>
+  </section>
+
+  <!-- ============ CUSTOMER VIEW ============ -->
+  <section id="view-customer">
+    <div class="grid">
+      <article class="card member-card">
+        <div class="card-head">
+          <h2>Your monthly pass</h2>
+          <label class="member-picker">Viewing as
+            <select id="member-select" aria-label="Choose demo member"></select>
+          </label>
+        </div>
+        <div class="pass">
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+              <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="ring-center"><strong id="days-left">–</strong><span>days left</span></div>
+          </div>
+          <div class="pass-info">
+            <h3 id="member-name">—</h3>
+            <p class="muted" id="member-plan">—</p>
+            <p>Expires <strong id="member-expiry">—</strong></p>
+            <p class="muted" id="member-visits">—</p>
+            <div class="pass-actions">
+              <button id="renew-btn" class="btn primary">Renew +30 days</button>
+              <span id="renew-msg" class="ok-msg" role="status"></span>
+            </div>
+          </div>
+        </div>
+        <div id="expiry-alert" class="alert" hidden></div>
+        <h3 class="subhead">Your upcoming bookings</h3>
+        <ul id="my-bookings" class="booking-list"></ul>
+      </article>
+
+      <article class="card">
+        <h2>Book a time slot</h2>
+        <p class="muted">Pick a day, then a slot. Quiet-hour slots carry a member treat — that's how LoopBook fills the empty hours instead of crowding the peak.</p>
+        <div class="day-picker" id="day-picker"></div>
+        <div class="slot-grid" id="slot-grid"></div>
+        <p id="book-msg" class="ok-msg" role="status"></p>
+      </article>
+    </div>
+
+    <article class="card offers">
+      <h2>Quiet-hour treats this week</h2>
+      <div class="offer-grid" id="offer-grid"></div>
+    </article>
+  </section>
+
+  <!-- ============ STAFF VIEW ============ -->
+  <section id="view-staff" hidden>
+    <div class="stat-row" id="staff-stats"></div>
+    <div class="grid">
+      <article class="card">
+        <h2>Today's bookings</h2>
+        <ul id="today-bookings" class="booking-list"></ul>
+      </article>
+      <article class="card">
+        <h2>Expiring within 7 days</h2>
+        <p class="muted">The win-back list. One tap sends a renewal nudge (demo: marks it sent).</p>
+        <ul id="expiring-list" class="booking-list"></ul>
+      </article>
+    </div>
+    <article class="card">
+      <h2>Today's slot occupancy</h2>
+      <div id="occupancy"></div>
+    </article>
+    <article class="card">
+      <h2>All members</h2>
+      <div class="table-wrap"><table id="members-table">
+        <thead><tr><th>Member</th><th>Plan</th><th>Expires</th><th>Days left</th><th>Visits</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </article>
+  </section>
+
+  <footer>
+    <p>LoopBook demo · Serenity Spa (fictional) · Data lives in your browser (localStorage) — <button id="reset-btn" class="link-btn">reset demo data</button></p>
+    <p class="muted">Built for the AWS Amplify "Amplify Your Ideas" hackathon · Commercial potential</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
