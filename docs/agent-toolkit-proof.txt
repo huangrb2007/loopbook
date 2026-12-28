@@ -1,0 +1,33 @@
+LoopBook — AWS Agent Toolkit Amplify skill proof
+
+Installed 2026-12-27 with the official command from the AWS Amplify docs
+(Deploy with AI coding agents):
+
+  aws agent-toolkit add-skill --skill-name aws-amplify --region us-east-1
+    Installed aws-amplify (v3) to Codex — ~/.agents/skills/.
+
+Terminal log (re-run shows already-installed; list-installed-skills confirms):
+
+LoopBook — AWS Agent Toolkit Amplify skill install log
+$ date -Is
+2026-12-27T08:12:47+00:00
+$ aws --version
+aws-cli/2.44.8 Python/3.14.10 Linux/7.0.0-58-generic exe/x86_64.ubuntu.24
+$ aws agent-toolkit add-skill --skill-name aws-amplify --region us-east-1
+  aws-amplify is already installed (v3) at /home/hatch/.agents/skills/aws-amplify. Run "aws agent-toolkit update-skill --skill-name aws-amplify" to update, or remove it first to reinstall.
+$ aws agent-toolkit list-installed-skills
+{
+    "skills": [
+        {
+            "agent": "Universal (Codex, Devin, Gemini CLI, OpenCode, Windsurf)",
+            "name": "aws-amplify",
+            "path": "/home/hatch/.agents/skills/aws-amplify/SKILL.md"
+        }
+    ]
+}
+
+
+Skill-guided iteration the same day: amplify.jsonc (Gen 3 config,
+spa_fallback), .amplifyignore, .gitignore, #staff/#members deep links,
+accessibility pass. See README 'Built with the AWS Agent Toolkit
+Amplify skill'.
