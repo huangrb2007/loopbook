@@ -2,14 +2,15 @@
 /* LoopBook demo — zero-build static app. State in localStorage, seeded relative
    to "today" so the demo always looks alive whenever a judge opens it. */
 
-const STORE_KEY = "loopbook-demo-v1";
+const STORE_KEY = "loopbook-demo-v2";
 const SLOT_TIMES = ["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
 const SLOT_CAPACITY = 6;
 const QUIET = { "13:00": "Free herbal foot soak", "14:00": "Free herbal foot soak", "15:00": "+15 min massage", "16:00": "+15 min massage" };
 
 function isoDay(offset) {
   const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + offset);
-  return d.toISOString().slice(0,10);
+  const pad = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 }
 function daysUntil(iso) {
   const today = new Date(); today.setHours(0,0,0,0);
@@ -130,6 +131,8 @@ function renderSlots() {
 }
 
 function book(time) {
+  const m = memberById(currentMemberId);
+  if (selectedDate > m.expiry) { $("book-msg").textContent = "Your pass expires " + fmtDate(m.expiry) + " — renew first to book " + fmtDayLabel(selectedDate) + "."; return; }
   if (myBooking(selectedDate, time)) { $("book-msg").textContent = "You're already booked at " + time + " — cancel it from your list first if you want to move."; return; }
   if (slotCount(selectedDate, time) >= SLOT_CAPACITY) return;
   state.bookings.push({ id: "b" + (++state.seq), memberId: currentMemberId, date: selectedDate, time });
