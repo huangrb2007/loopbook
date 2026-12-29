@@ -2,7 +2,7 @@
 /* LoopBook demo — zero-build static app. State in localStorage, seeded relative
    to "today" so the demo always looks alive whenever a judge opens it. */
 
-const STORE_KEY = "loopbook-demo-v3";
+const STORE_KEY = "loopbook-demo-v4";
 const SLOT_TIMES = ["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
 const SLOT_CAPACITY = 6;
 const QUIET = { "13:00": "Free herbal foot soak", "14:00": "Free herbal foot soak", "15:00": "+15 min massage", "16:00": "+15 min massage" };
@@ -49,6 +49,18 @@ function seed() {
 let state;
 try { state = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); }
 catch (e) { state = seed(); }
+// A demo left open for weeks must not greet a returning judge with every
+// pass expired and an empty board: if the whole roster has lapsed, reseed.
+if (!state.members || state.members.every(m => daysUntil(m.expiry) < 0)) state = seed();
+
+function isWeekday(iso) { const d = new Date(iso + "T00:00:00").getDay(); return d >= 1 && d <= 5; }
+function quietTreat(date, time) { return isWeekday(date) ? QUIET[time] : undefined; }
+function slotPassed(date, time) {
+  if (date !== isoDay(0)) return false;
+  const now = new Date();
+  const nowHHMM = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  return time <= nowHHMM;
+}
 function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 
 let currentMemberId = state.members[0].id;
@@ -99,7 +111,7 @@ function renderMember() {
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   $("my-bookings").innerHTML = mine.length ? mine.map(b =>
     '<li><span><span class="who">' + fmtDayLabel(b.date) + ' · ' + b.time + '</span>' +
-    (QUIET[b.time] ? ' <span class="badge warn">' + QUIET[b.time] + '</span>' : '') +
+    (quietTreat(b.date, b.time) ? ' <span class="badge warn">' + quietTreat(b.date, b.time) + '</span>' : '') +
     '</span><button class="btn small" data-cancel="' + b.id + '">Cancel</button></li>').join("")
     : '<li class="muted">No upcoming bookings — pick a slot on the right.</li>';
   document.querySelectorAll("[data-cancel]").forEach(btn => btn.addEventListener("click", () => {
@@ -120,24 +132,26 @@ function renderSlots() {
     const count = slotCount(selectedDate, time);
     const mine = myBooking(selectedDate, time);
     const full = count >= SLOT_CAPACITY;
+    const passed = slotPassed(selectedDate, time);
     const left = SLOT_CAPACITY - count;
-    return '<button class="slot' + (mine ? " booked" : "") + '" data-slot="' + time + '"' + ((full && !mine) ? " disabled" : "") + '>' +
+    return '<button class="slot' + (mine ? " booked" : "") + '" data-slot="' + time + '"' + (((full || passed) && !mine) ? " disabled" : "") + '>' +
       '<span class="time">' + time + '</span>' +
-      '<span class="meta">' + (mine ? "You're booked ✓" : full ? "Full" : left + " of " + SLOT_CAPACITY + " spots left") + '</span>' +
-      (QUIET[time] ? '<span class="meta treat">Quiet hour · ' + QUIET[time] + '</span>' : '') +
+      '<span class="meta">' + (mine ? "You're booked ✓" : passed ? "Passed" : full ? "Full" : left + " of " + SLOT_CAPACITY + " spots left") + '</span>' +
+      (quietTreat(selectedDate, time) ? '<span class="meta treat">Quiet hour · ' + quietTreat(selectedDate, time) + '</span>' : '') +
       '</button>';
   }).join("");
   document.querySelectorAll("[data-slot]").forEach(btn => btn.addEventListener("click", () => book(btn.dataset.slot)));
 }
 
 function book(time) {
+  if (slotPassed(selectedDate, time)) { $("book-msg").textContent = time + " today has already passed — pick a later slot."; return; }
   const m = memberById(currentMemberId);
   if (selectedDate > m.expiry) { $("book-msg").textContent = "Your pass expires " + fmtDate(m.expiry) + " — renew first to book " + fmtDayLabel(selectedDate) + "."; return; }
   if (myBooking(selectedDate, time)) { $("book-msg").textContent = "You're already booked at " + time + " — cancel it from your list first if you want to move."; return; }
   if (slotCount(selectedDate, time) >= SLOT_CAPACITY) return;
   state.bookings.push({ id: "b" + (++state.seq), memberId: currentMemberId, date: selectedDate, time });
   save();
-  $("book-msg").textContent = "Booked: " + fmtDayLabel(selectedDate) + " at " + time + (QUIET[time] ? " — quiet-hour treat included (" + QUIET[time] + ")." : ".");
+  $("book-msg").textContent = "Booked: " + fmtDayLabel(selectedDate) + " at " + time + (quietTreat(selectedDate, time) ? " — quiet-hour treat included (" + quietTreat(selectedDate, time) + ")." : ".");
   renderAll(true);
 }
 
@@ -153,25 +167,27 @@ function renderOffers() {
 
 function renderStaff() {
   const today = state.bookings.filter(b => b.date === isoDay(0));
+  // Win-back list: expiring within a week AND already expired — the lapsed
+  // members are the ones staff most need to nudge, not the ones to hide.
   const expiring = state.members
     .map(m => ({ m, days: daysUntil(m.expiry) }))
-    .filter(x => x.days >= 0 && x.days <= 7)
+    .filter(x => x.days <= 7)
     .sort((a, b) => a.days - b.days);
   const active = state.members.filter(m => daysUntil(m.expiry) >= 0).length;
   $("staff-stats").innerHTML =
     '<div class="stat"><strong>' + active + '</strong><span>active monthly members</span></div>' +
     '<div class="stat"><strong>' + today.length + '</strong><span>bookings today</span></div>' +
-    '<div class="stat"><strong>' + expiring.length + '</strong><span>passes expiring ≤ 7 days</span></div>' +
+    '<div class="stat"><strong>' + expiring.length + '</strong><span>passes expired or expiring ≤ 7 days</span></div>' +
     '<div class="stat"><strong>' + Math.round(today.length / (SLOT_TIMES.length * SLOT_CAPACITY) * 100) + '%</strong><span>of today\'s capacity booked</span></div>';
 
   $("today-bookings").innerHTML = today.length ? today
     .slice().sort((a, b) => a.time.localeCompare(b.time))
     .map(b => '<li><span><span class="who">' + b.time + '</span> · ' + memberById(b.memberId).name + '</span>' +
-      (QUIET[b.time] ? '<span class="badge warn">quiet hour</span>' : '<span class="badge ok">peak</span>') + '</li>').join("")
+      (quietTreat(b.date, b.time) ? '<span class="badge warn">quiet hour</span>' : '<span class="badge ok">peak</span>') + '</li>').join("")
     : '<li class="muted">No bookings today yet.</li>';
 
   $("expiring-list").innerHTML = expiring.length ? expiring.map(x =>
-    '<li><span><span class="who">' + x.m.name + '</span> <span class="when">expires ' + fmtDate(x.m.expiry) + ' (' + x.days + 'd)</span></span>' +
+    '<li><span><span class="who">' + x.m.name + '</span> <span class="when">' + (x.days < 0 ? 'expired ' + fmtDate(x.m.expiry) + ' (' + (-x.days) + 'd ago)' : 'expires ' + fmtDate(x.m.expiry) + ' (' + x.days + 'd)') + '</span></span>' +
     (x.m.nudged ? '<span class="badge ok">Nudge sent ✓</span>'
                 : '<button class="btn small" data-nudge="' + x.m.id + '">Send renewal nudge</button>') + '</li>').join("")
     : '<li class="muted">Nobody expiring this week. 🎉</li>';
@@ -184,7 +200,7 @@ function renderStaff() {
     const pct = Math.round(count / SLOT_CAPACITY * 100);
     return '<div class="occ-row"><span class="lbl">' + time + '</span>' +
       '<div class="occ-bar"><div class="occ-fill' + (count >= SLOT_CAPACITY ? " full" : "") + '" style="width:' + pct + '%"></div></div>' +
-      '<span class="num">' + count + '/' + SLOT_CAPACITY + (QUIET[time] ? " · quiet" : "") + '</span></div>';
+      '<span class="num">' + count + '/' + SLOT_CAPACITY + (quietTreat(isoDay(0), time) ? " · quiet" : "") + '</span></div>';
   }).join("");
 
   document.querySelector("#members-table tbody").innerHTML = state.members
