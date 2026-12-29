@@ -2,7 +2,7 @@
 /* LoopBook demo — zero-build static app. State in localStorage, seeded relative
    to "today" so the demo always looks alive whenever a judge opens it. */
 
-const STORE_KEY = "loopbook-demo-v2";
+const STORE_KEY = "loopbook-demo-v3";
 const SLOT_TIMES = ["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
 const SLOT_CAPACITY = 6;
 const QUIET = { "13:00": "Free herbal foot soak", "14:00": "Free herbal foot soak", "15:00": "+15 min massage", "16:00": "+15 min massage" };
@@ -35,7 +35,7 @@ function seed() {
   ];
   const members = raw.map((r, i) => ({
     id: "m" + (i + 1), name: r[0], plan: plans[r[1]],
-    expiry: isoDay(r[2]), visits: r[3], nudged: false
+    expiry: isoDay(r[2]), joined: isoDay(r[2] - 30), visits: r[3], nudged: false
   }));
   const bookings = [
     ["m2","10:00",0],["m6","10:00",0],["m4","11:00",0],["m9","12:00",0],
@@ -83,7 +83,7 @@ function renderMember() {
   $("member-name").textContent = m.name;
   $("member-plan").textContent = m.plan;
   $("member-expiry").textContent = fmtDate(m.expiry);
-  $("member-visits").textContent = m.visits + " visits this pass · member since " + fmtDate(isoDay(days - 30));
+  $("member-visits").textContent = m.visits + " visits this pass · member since " + fmtDate(m.joined || isoDay(days - 30));
   $("days-left").textContent = Math.max(days, 0);
   const frac = Math.min(Math.max(days / 30, 0), 1);
   const ring = $("ring-fg");
