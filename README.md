@@ -43,6 +43,10 @@ This is a real problem from a real spa: a ¥998/month pass, members asking
 - **Expiring-within-7-days win-back list** with one-tap renewal nudges —
   the churn you can see coming, while there's still time to save it.
 - Full member table sorted by expiry, with status badges.
+- **Revenue at risk** on the dashboard: passes expired or expiring within
+  7 days × pass price, so staff see the money the win-back list protects.
+- One-tap **check-in** for today's bookings (visits counted once), and a
+  one-booking-per-member-per-day rule so peak slots stay fair.
 
 The demo ships with seeded data (a fictional "Serenity Spa", 12 members
 with staggered expiries, a day of bookings) generated relative to today,

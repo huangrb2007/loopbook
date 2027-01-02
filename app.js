@@ -2,7 +2,7 @@
 /* LoopBook demo — zero-build static app. State in localStorage, seeded relative
    to "today" so the demo always looks alive whenever a judge opens it. */
 
-const STORE_KEY = "loopbook-demo-v4";
+const STORE_KEY = "loopbook-demo-v5";
 const SLOT_TIMES = ["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
 const SLOT_CAPACITY = 6;
 const QUIET = { "13:00": "Free herbal foot soak", "14:00": "Free herbal foot soak", "15:00": "+15 min massage", "16:00": "+15 min massage" };
@@ -148,6 +148,8 @@ function book(time) {
   const m = memberById(currentMemberId);
   if (selectedDate > m.expiry) { $("book-msg").textContent = "Your pass expires " + fmtDate(m.expiry) + " — renew first to book " + fmtDayLabel(selectedDate) + "."; return; }
   if (myBooking(selectedDate, time)) { $("book-msg").textContent = "You're already booked at " + time + " — cancel it from your list first if you want to move."; return; }
+  const sameDay = state.bookings.find(b => b.memberId === currentMemberId && b.date === selectedDate);
+  if (sameDay) { $("book-msg").textContent = "One booking per day keeps slots fair — you already have " + sameDay.time + " on " + fmtDayLabel(selectedDate) + ". Cancel it first to move."; return; }
   if (slotCount(selectedDate, time) >= SLOT_CAPACITY) return;
   state.bookings.push({ id: "b" + (++state.seq), memberId: currentMemberId, date: selectedDate, time });
   save();
@@ -178,13 +180,20 @@ function renderStaff() {
     '<div class="stat"><strong>' + active + '</strong><span>active monthly members</span></div>' +
     '<div class="stat"><strong>' + today.length + '</strong><span>bookings today</span></div>' +
     '<div class="stat"><strong>' + expiring.length + '</strong><span>passes expired or expiring ≤ 7 days</span></div>' +
-    '<div class="stat"><strong>' + Math.round(today.length / (SLOT_TIMES.length * SLOT_CAPACITY) * 100) + '%</strong><span>of today\'s capacity booked</span></div>';
+    '<div class="stat"><strong>' + Math.round(today.length / (SLOT_TIMES.length * SLOT_CAPACITY) * 100) + '%</strong><span>of today\'s capacity booked</span></div>' +
+    '<div class="stat"><strong>$' + (expiring.length * 140).toLocaleString() + '</strong><span>monthly pass revenue at risk (demo pass $140) — one saved member pays for LoopBook many times over</span></div>';
 
   $("today-bookings").innerHTML = today.length ? today
     .slice().sort((a, b) => a.time.localeCompare(b.time))
     .map(b => '<li><span><span class="who">' + b.time + '</span> · ' + memberById(b.memberId).name + '</span>' +
-      (quietTreat(b.date, b.time) ? '<span class="badge warn">quiet hour</span>' : '<span class="badge ok">peak</span>') + '</li>').join("")
+      '<span>' + (quietTreat(b.date, b.time) ? '<span class="badge warn">quiet hour</span>' : '<span class="badge ok">peak</span>') + ' ' +
+      (b.checkedIn ? '<span class="badge ok">Checked in ✓</span>' : '<button class="btn small" data-checkin="' + b.id + '">Check in</button>') + '</span></li>').join("")
     : '<li class="muted">No bookings today yet.</li>';
+
+  document.querySelectorAll("[data-checkin]").forEach(btn => btn.addEventListener("click", () => {
+    const b = state.bookings.find(x => x.id === btn.dataset.checkin);
+    if (b && !b.checkedIn) { b.checkedIn = true; memberById(b.memberId).visits++; save(); renderAll(); }
+  }));
 
   $("expiring-list").innerHTML = expiring.length ? expiring.map(x =>
     '<li><span><span class="who">' + x.m.name + '</span> <span class="when">' + (x.days < 0 ? 'expired ' + fmtDate(x.m.expiry) + ' (' + (-x.days) + 'd ago)' : 'expires ' + fmtDate(x.m.expiry) + ' (' + x.days + 'd)') + '</span></span>' +
